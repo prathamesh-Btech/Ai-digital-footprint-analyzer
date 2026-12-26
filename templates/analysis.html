@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Analysis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="site-title">Detailed Analysis</div>
+      <div class="nav-links"><a href="/dashboard">Back</a><a href="/report">Report</a></div>
+    </header>
+
+    <div class="hero-panel">
+      <div class="eyebrow">Advanced analytics</div>
+      <h1>Analysis</h1>
+      <p class="subtle">This page summarizes your stored assessment history and risk pattern.</p>
+    </div>
+
+    <div class="chart-grid">
+      <section class="chart-card">
+        <h2>Score trend</h2>
+        {% if history %}
+          <canvas id="analysisChart"></canvas>
+        {% else %}
+          <div class="empty-state">No assessment history available yet.</div>
+        {% endif %}
+      </section>
+      <section class="chart-card">
+        <h2>Latest assessment</h2>
+        {% if latest_assessment %}
+          <div class="metric-grid">
+            <div class="metric"><div class="label">Score</div><div class="value">{{ latest_assessment.risk_score }}</div></div>
+            <div class="metric"><div class="label">Level</div><div class="value">{{ latest_assessment.risk_level }}</div></div>
+          </div>
+        {% else %}
+          <div class="empty-state">No assessment data yet.</div>
+        {% endif %}
+      </section>
+    </div>
+
+    <script>
+      const labels = {{ (history|reverse|map(attribute='assessment_date')|list)|tojson }};
+      const scores = {{ (history|reverse|map(attribute='risk_score')|list)|tojson }};
+      const ctx = document.getElementById('analysisChart');
+      if (ctx && labels.length) {
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Risk Score',
+              data: scores,
+              backgroundColor: '#7dd3fc'
+            }]
+          },
+          options: {responsive: true, plugins: {legend: {display: false}}}
+        });
+      }
+    </script>
+  </div>
+</body>
+</html>

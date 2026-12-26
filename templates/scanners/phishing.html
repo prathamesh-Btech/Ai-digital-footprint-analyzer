@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Phishing NLP Analyzer{% endblock %}
+{% block page_title %}Explainable Phishing Analyzer{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="eyebrow">NLP + Link Intelligence</div>
+    <h1 class="hero-title">Phishing &amp; Social-Engineering Analyzer</h1>
+    <p class="subtitle">Detects phishing intent using TF-IDF + LogisticRegression, highlights manipulation tactics, and auto-scans embedded URLs.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="POST" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field-label" for="emailText">Paste suspicious email, SMS, or message</label>
+    <textarea class="input" id="emailText" name="email_text" rows="7" placeholder="Urgent: Your bank account has been suspended. Click http://secure-bank-verify.tk/login immediately to confirm your password..." required>{{ email_text }}</textarea>
+    <div class="btn-row mt-2">
+      <button type="submit" class="btn btn-primary btn-lg" data-loading-text="Analyzing message...">
+        <i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Message
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="loadSample">Try Phishing Sample</button>
+    </div>
+  </form>
+</div>
+
+{% if result %}
+  {% if result.error %}
+    <div class="alert alert-error mt-3"><i class="fa-solid fa-circle-exclamation"></i> <span>{{ result.error }}</span></div>
+  {% else %}
+    <div class="grid-3 mt-3">
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Verdict</span><span class="kpi-icon {% if result.is_phishing %}red{% else %}green{% endif %}"><i class="fa-solid {% if result.is_phishing %}fa-triangle-exclamation{% else %}fa-shield-check{% endif %}"></i></span></div>
+        <div class="kpi-value" style="font-size:21px">{{ result.verdict }}</div>
+        <div class="kpi-foot">{{ result.severity }} severity</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Confidence</span><span class="kpi-icon cyan"><i class="fa-solid fa-brain"></i></span></div>
+        <div class="kpi-value">{{ result.confidence }}%</div>
+        <div class="kpi-foot">Raw NLP score: {{ result.nlp_probability }}%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Embedded Links Found</span><span class="kpi-icon {% if result.urls %}amber{% else %}green{% endif %}"><i class="fa-solid fa-link"></i></span></div>
+        <div class="kpi-value">{{ result.urls|length }}</div>
+        <div class="kpi-foot">Auto-scanned with URL Engine</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-3">
+      <div class="card">
+        <h2 class="card-title">Detected Manipulation Tactics</h2>
+        {% if result.tactics %}
+          <div class="list-stack mt-2">
+            {% for t in result.tactics %}
+              <div class="finding-item" style="flex-direction:column;gap:6px">
+                <div style="display:flex;justify-content:space-between;width:100%;align-items:center">
+                  <strong>{{ t.tactic }}</strong>
+                  <span class="pill pill-{{ t.severity }}">{{ t.severity|upper }}</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  {% for phrase in t.phrases %}<code>{{ phrase }}</code>{% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state mt-2" style="padding:18px">No common social-engineering tactics detected.</div>
+        {% endif %}
+
+        {% if result.top_terms %}
+          <div class="mt-3">
+            <div class="kpi-label mb-2">Top ML Risk Keywords</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              {% for term in result.top_terms %}
+                <span class="pill pill-warn">{{ term.term }} ({{ term.weight }})</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Embedded URL Analysis &amp; Guidance</h2>
+        {% if result.urls %}
+          <div class="list-stack mt-2">
+            {% for u in result.urls %}
+              <div class="finding-item">
+                <div style="min-width:0">
+                  <div style="font-weight:600;font-size:13px;word-break:break-all">{{ u.url }}</div>
+                  <div class="subtitle" style="font-size:12px">{{ u.top_finding }}</div>
+                </div>
+                <span class="pill pill-{{ u.severity|lower }}">{{ u.verdict }} ({{ u.risk_score }})</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state mt-2" style="padding:14px">No URLs detected inside this message.</div>
+        {% endif %}
+
+        <div class="card-subtle mt-3">
+          <strong style="font-size:13px">Safety Recommendations</strong>
+          <ul style="margin:6px 0 0 18px;padding:0;color:var(--text-secondary);font-size:13px">
+            {% for rec in result.recommendations %}<li>{{ rec }}</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('loadSample').addEventListener('click', () => {
+    document.getElementById('emailText').value =
+      "URGENT: Dear customer, unusual login attempt detected on your PayPal account. " +
+      "Your account will be suspended within 24 hours unless you verify your password immediately at " +
+      "http://secure-paypal-login.tk/verify?account=98321";
+  });
+</script>
+{% endblock %}

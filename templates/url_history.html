@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>URL Check History</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="site-title">URL Check History</div>
+      <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/url-check">Run Check</a>
+      </div>
+    </header>
+
+    <h1>Safe Browsing results</h1>
+
+    {% if checks %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>URL</th><th>Status</th><th>Threat Type</th><th>Platform</th><th>Checked</th><th>Notes</th></tr></thead>
+          <tbody>
+            {% for check in checks %}
+              <tr>
+                <td>{{ check.normalized_url }}</td>
+                <td>{% if check.error_message %}<span class="pill medium">Error</span>{% elif check.is_threat %}<span class="pill high">Threat</span>{% else %}<span class="pill low">Safe</span>{% endif %}</td>
+                <td>{{ check.threat_type if check.threat_type else (check.error_message if check.error_message else '-') }}</td>
+                <td>{{ check.platform_type if check.platform_type else '-' }}</td>
+                <td>{{ check.checked_at }}</td>
+                <td>{{ check.error_message if check.error_message else '-' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No URL checks have been run yet.</div>
+    {% endif %}
+  </div>
+</body>
+</html>

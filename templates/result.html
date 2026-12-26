@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Cyber Security Report</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static',
+filename='css/style.css') }}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<header class="site-header">
+<div class="site-title">Assessment Result</div>
+<div class="nav-links">
+<a href="/dashboard">Dashboard</a>
+<a href="/report">Report</a>
+<a href="/download-report">Download PDF</a>
+</div>
+</header>
+
+<div class="hero-panel">
+<div class="eyebrow">AI Evaluation Complete</div>
+<h1>Cyber Risk Analysis</h1>
+<p style="background: #4e4376; color: white; display: inline-block; padding: 5px 10px; border-radius: 5px; font-size: 12px; margin-bottom: 20px;">
+  <i class="fa fa-robot"></i> Assessed by Random Forest AI
+</p>
+
+<div class="metric-grid">
+<div class="metric"><div class="label">Risk Score</div><div class="value">{{ score }}/100</div></div>
+<div class="metric"><div class="label">Risk Level</div><div class="value">{{ level }}</div></div>
+</div>
+
+{% if assessment %}
+<p class="subtle" style="margin-top:12px">This result is based on your latest submitted answers.</p>
+{% endif %}
+</div>
+
+<div class="info-grid">
+{% if assessment %}
+<div class="info-card"><strong>Password reuse:</strong> {{ assessment.password_reuse }}</div>
+<div class="info-card"><strong>Two-factor auth:</strong> {{ assessment.two_factor_auth }}</div>
+<div class="info-card"><strong>Public social media:</strong> {{ assessment.public_social_media }}</div>
+<div class="info-card"><strong>Unknown links:</strong> {{ assessment.unknown_links }}</div>
+<div class="info-card"><strong>Public phone:</strong> {{ assessment.public_phone }}</div>
+{% endif %}
+</div>
+
+<h3>Recommendations</h3>
+
+{% if recommendations %}
+<ul>
+
+{% for rec in recommendations %}
+
+<li>{{ rec }}</li>
+
+{% endfor %}
+
+</ul>
+{% else %}
+<div class="empty-state">No recommendations available. Run a full assessment to generate personalized guidance.</div>
+{% endif %}
+
+<div class="button-row">
+<a class="button-dark" href="/dashboard">Back to Dashboard</a>
+<a class="button-secondary" href="/download-report">Download PDF</a>
+</div>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}URL Scan History{% endblock %}
+{% block page_title %}URL Scan History{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="eyebrow">History</div>
+    <h1 class="hero-title">URL Security Scan Log</h1>
+    <p class="subtitle">Complete record of URL checks stored in SQLite.</p>
+  </div>
+  <a href="{{ url_for('scanners.url_check') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New URL Scan</a>
+</div>
+
+<div class="card">
+  {% if checks %}
+    <div class="table-wrap">
+      <table class="soc-table">
+        <thead><tr><th>Normalized URL</th><th>Status</th><th>Threat Type</th><th>Engine / Platform</th><th>Checked</th><th>Notes</th></tr></thead>
+        <tbody>
+          {% for check in checks %}
+            <tr>
+              <td style="color:var(--text);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ check.normalized_url }}</td>
+              <td>
+                {% if check.error_message %}
+                  <span class="pill pill-medium">Error</span>
+                {% elif check.is_threat %}
+                  <span class="pill pill-high">Threat</span>
+                {% else %}
+                  <span class="pill pill-safe">Safe</span>
+                {% endif %}
+              </td>
+              <td>{{ check.threat_type or '-' }}</td>
+              <td><span class="pill pill-neutral">{{ check.platform_type or '-' }}</span></td>
+              <td style="color:var(--text-dim);white-space:nowrap">{{ check.checked_at }}</td>
+              <td style="color:var(--text-muted)">{{ check.error_message or '-' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No URL scans yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

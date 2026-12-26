@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Breach Monitor{% endblock %}
+{% block page_title %}Email Breach Monitor{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="eyebrow">Exposure Intelligence</div>
+    <h1 class="hero-title">Email Breach Check</h1>
+    <p class="subtitle">Queries the live XposedOrNot breach API with local archive fallback.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="POST" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field-label" for="emailCheck">Email Address</label>
+    <div class="input-group">
+      <input class="input" id="emailCheck" type="email" name="email" placeholder="you@example.com" value="{{ email|default('') }}" required>
+      <button type="submit" class="btn btn-primary" data-loading-text="Checking...">
+        <i class="fa-solid fa-database"></i> Check Exposure
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if error %}
+  <div class="alert alert-error mt-3"><i class="fa-solid fa-circle-exclamation"></i> <span>{{ error }}</span></div>
+{% endif %}
+
+{% if checked %}
+  {% if result %}
+    <div class="grid-4 mt-3">
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Exposure Status</span><span class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></span></div>
+        <div class="kpi-value" style="color:var(--rose)">Breached</div>
+        <div class="kpi-foot">{{ result.email }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Breach Count</span><span class="kpi-icon amber"><i class="fa-solid fa-layer-group"></i></span></div>
+        <div class="kpi-value">{{ result.breach_count }}</div>
+        <div class="kpi-foot">Known incident(s)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Severity</span><span class="kpi-icon red"><i class="fa-solid fa-bolt"></i></span></div>
+        <div class="kpi-value">{{ result.severity }}</div>
+        <div class="kpi-foot">{{ result.breach_date }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Data Source</span><span class="kpi-icon cyan"><i class="fa-solid fa-satellite"></i></span></div>
+        <div class="kpi-value" style="font-size:15px">{{ result.source }}</div>
+        <div class="kpi-foot">Verified lookup</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-3">
+      <div class="card">
+        <h2 class="card-title">Exposed Sources</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+          {% for b in result.breaches %}
+            <span class="pill pill-high">{{ b }}</span>
+          {% endfor %}
+        </div>
+        {% if result.notes %}
+          <p class="subtitle mt-2">{{ result.notes }}</p>
+        {% endif %}
+      </div>
+      <div class="card">
+        <h2 class="card-title">Recommended Recovery Steps</h2>
+        <div class="list-stack mt-2">
+          {% for act in result.actions %}
+            <div class="finding-item" style="justify-content:flex-start">
+              <i class="fa-solid fa-check-double" style="color:var(--accent);margin-top:3px"></i>
+              <span>{{ act }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card mt-3" style="border-color:rgba(16,185,129,0.35)">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="kpi-icon green" style="width:46px;height:46px;font-size:20px"><i class="fa-solid fa-shield-check"></i></div>
+        <div>
+          <h2 class="card-title" style="color:#6ee7b7">No Breaches Found</h2>
+          <p class="subtitle"><code>{{ email }}</code> was not found in the checked live API or local breach archive. Stay protected with unique passwords and 2FA.</p>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

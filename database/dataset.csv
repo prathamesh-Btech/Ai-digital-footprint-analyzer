@@ -1,0 +1,6 @@
+password_reuse,two_factor_auth,unknown_links,risk
+1,0,1,High
+1,0,0,Medium
+0,1,0,Low
+1,1,1,High
+0,0,0,Medium

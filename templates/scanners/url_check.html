@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}URL Threat Scanner{% endblock %}
+{% block page_title %}Multi-Engine URL Scanner{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="eyebrow">Real-Time Inspection</div>
+    <h1 class="hero-title">URL &amp; Website Security Scanner</h1>
+    <p class="subtitle">Combines RandomForest ML, brand typosquatting detection, live DNS/SSL certificates, and HTTP security headers.</p>
+  </div>
+  <a href="{{ url_for('scanners.url_history') }}" class="btn btn-secondary"><i class="fa-solid fa-clock-rotate-left"></i> Full History</a>
+</div>
+
+<div class="card">
+  <form method="POST" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field-label" for="urlInput">Target URL or Domain</label>
+    <div class="input-group">
+      <input class="input" id="urlInput" type="text" name="url" placeholder="https://example.com or http://secure-paypal-login.xyz" value="{{ input_url|default('') }}" required>
+      <button type="submit" class="btn btn-primary" data-loading-text="Scanning...">
+        <i class="fa-solid fa-magnifying-glass"></i> Scan URL
+      </button>
+    </div>
+  </form>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+    <span class="pill pill-info"><i class="fa-solid fa-microchip"></i> ML Classifier</span>
+    <span class="pill pill-info"><i class="fa-solid fa-spell-check"></i> Typosquatting</span>
+    <span class="pill pill-info"><i class="fa-solid fa-lock"></i> Live SSL/TLS</span>
+    <span class="pill pill-info"><i class="fa-solid fa-shield"></i> HTTP Headers</span>
+    {% if gsb_configured %}
+      <span class="pill pill-safe"><i class="fa-brands fa-google"></i> Safe Browsing Active</span>
+    {% else %}
+      <span class="pill pill-neutral"><i class="fa-brands fa-google"></i> Safe Browsing Optional</span>
+    {% endif %}
+  </div>
+</div>
+
+{% if error %}
+  <div class="alert alert-error mt-3">
+    <i class="fa-solid fa-circle-exclamation"></i> <span>{{ error }}</span>
+  </div>
+{% endif %}
+
+{% if result %}
+  <!-- Top Result Summary -->
+  <div class="grid-4 mt-3">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Verdict</span>
+        <span class="kpi-icon {% if result.is_threat %}red{% else %}green{% endif %}">
+          <i class="fa-solid {% if result.is_threat %}fa-shield-virus{% else %}fa-shield-check{% endif %}"></i>
+        </span>
+      </div>
+      <div class="kpi-value" style="font-size:21px">{{ result.verdict }}</div>
+      <div class="kpi-foot">{{ result.host }}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Combined Risk Score</span>
+        <span class="kpi-icon {% if result.risk_score >= 65 %}red{% elif result.risk_score >= 35 %}amber{% else %}green{% endif %}">
+          <i class="fa-solid fa-gauge"></i>
+        </span>
+      </div>
+      <div class="kpi-value">{{ result.risk_score }}/100</div>
+      <div class="kpi-foot">Heuristics: {{ result.heuristic_score }}/100</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">ML Phishing Prob.</span>
+        <span class="kpi-icon cyan"><i class="fa-solid fa-brain"></i></span>
+      </div>
+      <div class="kpi-value">{% if result.ml.available %}{{ result.ml.probability }}%{% else %}N/A{% endif %}</div>
+      <div class="kpi-foot">{% if result.ml.available %}Prediction: {{ result.ml.label }}{% else %}Model unavailable{% endif %}</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">HTTP Security Headers</span>
+        <span class="kpi-icon indigo"><i class="fa-solid fa-layer-group"></i></span>
+      </div>
+      <div class="kpi-value">{% if result.headers.reachable %}Grade {{ result.headers.grade }}{% else %}N/A{% endif %}</div>
+      <div class="kpi-foot">
+        {% if result.headers.reachable %}{{ result.headers.present_count }}/{{ result.headers.total_count }} headers present{% else %}{{ result.headers.error|default('Unreachable') }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Diagnostics -->
+  <div class="grid-2 mt-3">
+    <div class="card">
+      <h2 class="card-title">Findings &amp; Threat Signals</h2>
+      <p class="subtitle mb-2" style="font-size:12.5px">Engines: {{ result.engines|join(' · ') }}</p>
+      <div class="list-stack">
+        {% for f in result.findings %}
+          <div class="finding-item">
+            <div>
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-dim);margin-bottom:2px">{{ f.category }}</div>
+              <div style="font-size:13.5px">{{ f.message }}</div>
+            </div>
+            <span class="pill pill-{{ 'high' if f.severity == 'high' else ('medium' if f.severity == 'medium' else ('info' if f.severity == 'low' else 'safe')) }}">{{ f.severity|upper }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">TLS / SSL &amp; DNS Infrastructure</h2>
+      <div class="list-stack mt-2">
+        <div class="card-subtle">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:13px"><i class="fa-solid fa-lock" style="color:var(--accent)"></i> SSL/TLS Certificate</strong>
+            <span class="pill pill-{{ 'safe' if result.ssl.status == 'valid' else ('medium' if result.ssl.status == 'expiring' else 'high') }}">{{ result.ssl.status|upper }}</span>
+          </div>
+          <div class="subtitle mt-1" style="font-size:12.5px">{{ result.ssl.message }}</div>
+        </div>
+
+        <div class="card-subtle">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:13px"><i class="fa-solid fa-network-wired" style="color:var(--accent)"></i> DNS Resolution</strong>
+            <span class="pill pill-{{ 'safe' if result.dns.resolved else 'medium' }}">{{ 'RESOLVED' if result.dns.resolved else 'FAILED' }}</span>
+          </div>
+          <div class="subtitle mt-1" style="font-size:12.5px">
+            {% if result.dns.ips %}IP(s): <code>{{ result.dns.ips|join(', ') }}</code>{% else %}Could not resolve host IP.{% endif %}
+          </div>
+        </div>
+
+        {% if result.headers.reachable %}
+        <div class="card-subtle">
+          <strong style="font-size:13px"><i class="fa-solid fa-shield" style="color:var(--accent)"></i> Security Headers Audit (HTTP {{ result.headers.status_code }})</strong>
+          <div class="list-stack mt-2" style="gap:6px">
+            {% for h in result.headers.checks %}
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px">
+                <span title="{{ h.purpose }}">{{ h.name }}</span>
+                <span class="pill pill-{{ 'safe' if h.present else 'high' }}" style="padding:2px 8px">{{ 'Present' if h.present else 'Missing' }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Recent Checks Table -->
+<div class="card mt-3">
+  <div class="section-header" style="margin-bottom:12px">
+    <h2 class="card-title">Recent URL Scans</h2>
+    <a href="{{ url_for('scanners.url_history') }}" class="btn btn-ghost btn-sm">View All</a>
+  </div>
+  {% if recent_checks %}
+    <div class="table-wrap">
+      <table class="soc-table">
+        <thead><tr><th>URL</th><th>Status</th><th>Threat / Notes</th><th>Engine</th><th>Checked</th></tr></thead>
+        <tbody>
+          {% for check in recent_checks %}
+            <tr>
+              <td style="color:var(--text);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ check.normalized_url }}</td>
+              <td>
+                {% if check.error_message %}
+                  <span class="pill pill-medium">Error</span>
+                {% elif check.is_threat %}
+                  <span class="pill pill-high">Threat</span>
+                {% else %}
+                  <span class="pill pill-safe">Safe</span>
+                {% endif %}
+              </td>
+              <td>{{ check.threat_type or check.error_message or '-' }}</td>
+              <td><span class="pill pill-neutral">{{ check.platform_type or 'LEGACY' }}</span></td>
+              <td style="color:var(--text-dim);white-space:nowrap">{{ check.checked_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No URL scans recorded yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

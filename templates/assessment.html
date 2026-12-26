@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Cyber Assessment</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<link rel="stylesheet"
+href="{{ url_for('static',
+filename='css/style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<header class="site-header">
+  <div class="site-title">AI Risk Assessment</div>
+  <div class="nav-links"><a href="/dashboard">Back to Dashboard</a></div>
+</header>
+
+<h2><i class="fa fa-robot"></i> AI Risk Assessment Engine</h2>
+
+<form method="POST">
+
+<label>
+Do you reuse passwords?
+</label>
+
+<select name="password_reuse">
+<option value="Yes">Yes</option>
+<option value="No">No</option>
+</select>
+
+<br><br>
+
+<label>
+Do you use Two-Factor Authentication?
+</label>
+
+<select name="two_factor_auth">
+<option value="Yes">Yes</option>
+<option value="No">No</option>
+</select>
+
+<br><br>
+
+<label>
+Are your social media profiles public?
+</label>
+
+<select name="public_social_media">
+<option value="Yes">Yes</option>
+<option value="No">No</option>
+</select>
+
+<br><br>
+
+<label>
+Do you click unknown links?
+</label>
+
+<select name="unknown_links">
+<option value="Yes">Yes</option>
+<option value="No">No</option>
+</select>
+
+<br><br>
+
+<label>
+Is your phone number publicly visible?
+</label>
+
+<select name="public_phone">
+<option value="Yes">Yes</option>
+<option value="No">No</option>
+</select>
+
+<br><br>
+
+<button type="submit" style="background-color: #4e4376; color: white; font-weight: bold;">
+<i class="fa fa-bolt"></i> Generate AI Risk Score
+</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

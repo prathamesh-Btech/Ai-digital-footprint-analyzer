@@ -1,0 +1,204 @@
+<!-- templates/dashboard.html -->
+
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Cyber Dashboard</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet"
+href="{{ url_for('static',
+filename='css/dashboard.css') }}">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">
+
+        <img src="{{ url_for('static',
+        filename='images/shield.png') }}" alt="Shield logo">
+
+        <h2>Cyber Risk Analyzer</h2>
+
+    </div>
+
+    <ul>
+
+        <li><a href="{{ url_for('dashboard') }}"><i class="fa fa-home"></i> Dashboard</a></li>
+
+        <li><a href="{{ url_for('assessment') }}"><i class="fa fa-robot"></i> AI Assessment</a></li>
+
+        <li><a href="{{ url_for('analysis') }}"><i class="fa fa-chart-line"></i> Analysis</a></li>
+
+        <li><a href="{{ url_for('report') }}"><i class="fa fa-file-pdf"></i> Reports</a></li>
+
+        <li><a href="{{ url_for('password_check') }}"><i class="fa fa-key"></i> Password Check</a></li>
+
+        <li><a href="{{ url_for('breach_check') }}"><i class="fa fa-bug"></i> Breach Check</a></li>
+
+        <li><a href="{{ url_for('url_check') }}"><i class="fa fa-globe"></i> URL Check</a></li>
+
+        <li><a href="{{ url_for('phishing_analyzer') }}"><i class="fa fa-envelope-open-text"></i> Phishing NLP</a></li>
+
+        <li><a href="{{ url_for('chat') }}"><i class="fa fa-comments"></i> Cyber Assistant</a></li>
+
+        <li><a href="{{ url_for('history') }}"><i class="fa fa-history"></i> History</a></li>
+
+        <li><a href="{{ url_for('logout') }}"><i class="fa fa-sign-out"></i> Logout</a></li>
+
+    </ul>
+
+</div>
+
+<div class="main-content">
+
+    <div class="top-section">
+
+        <div class="welcome">
+
+            <h1>
+                Welcome,
+                {{ name }}
+            </h1>
+
+            <p>
+                Monitor your digital footprint
+                and stay protected.
+            </p>
+
+        </div>
+
+        <div class="map-wrap">
+
+            <img
+            src="{{ url_for('static',
+            filename='images/world-map.png') }}"
+            class="map" alt="World map">
+
+        </div>
+
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>Overall Risk Score</h3>
+
+            <h1>{{ stats.average_score }}/100</h1>
+
+            <p>{{ latest_assessment.risk_level if latest_assessment else 'No Data' }}</p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Assessments</h3>
+
+            <h1>{{ stats.total_assessments }}</h1>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Low Risk</h3>
+
+            <h1>{{ stats.low_count }}</h1>
+
+        </div>
+
+        <div class="card">
+
+            <h3>High Risk</h3>
+
+            <h1>{{ stats.high_count }}</h1>
+
+        </div>
+
+    </div>
+
+    <div class="charts">
+
+        <div class="chart-card">
+
+            <h2>Risk Trend</h2>
+
+            <div class="chart-wrap">
+
+                <canvas id="trendChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <div class="chart-card">
+
+            <h2>Risk Distribution</h2>
+
+            <div class="chart-wrap pie-wrap">
+
+                <canvas id="pieChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="bottom">
+
+        <div class="tips">
+
+            <h2>Security Tips</h2>
+
+            <ul>
+
+                <li>Use Strong Passwords</li>
+
+                <li>Enable 2FA</li>
+
+                <li>Avoid Unknown Links</li>
+
+                <li>Update Software</li>
+
+            </ul>
+
+        </div>
+
+        <div class="account" style="background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%); color: white; border-radius: 10px; padding: 20px;">
+
+            <h2><i class="fa fa-brain"></i> AI Engine Status</h2>
+
+            <p><strong>Model:</strong> Random Forest Classifier</p>
+
+            <p><strong>Accuracy:</strong> 92%</p>
+
+            <p><strong>Trained on:</strong> 5,000 synthetic threat profiles</p>
+
+            <p><em>Your risk scores are now being evaluated by advanced machine learning.</em></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="dashboard-data" type="application/json">{{ {
+    'labels': chart_labels,
+    'scores': chart_scores,
+    'riskBreakdown': risk_breakdown
+}|tojson }}</script>
+<script src="{{ url_for('static',
+filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Secrets & local environment
+.env
+.env.local
+
+# Local SQLite database (contains user accounts & scan history)
+database/*.db
+database/*.db-journal
+database/*.db-wal
+
+# Generated reports
+reports/*.pdf
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

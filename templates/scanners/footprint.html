@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Footprint Hub{% endblock %}
+{% block page_title %}Digital Footprint Hub{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="eyebrow">Passive OSINT Intelligence</div>
+    <h1 class="hero-title">Digital Footprint Scanner</h1>
+    <p class="subtitle">Inspect live email domain spoofing protection (<strong>MX / SPF / DMARC</strong>) and passive public username exposure.</p>
+  </div>
+  <div class="tabs" data-tab-group="fp">
+    <button class="tab-btn {% if active_tab == 'domain' %}active{% endif %}" type="button" data-tab-target="domain">Domain Email Posture</button>
+    <button class="tab-btn {% if active_tab == 'username' %}active{% endif %}" type="button" data-tab-target="username">Username Footprint</button>
+  </div>
+</div>
+
+<!-- Tab 1: Domain Email Posture (MX/SPF/DMARC) -->
+<div data-tab-panel="fp" data-tab-name="domain" style="{% if active_tab != 'domain' %}display:none{% endif %}">
+  <div class="card">
+    <h2 class="card-title">DNS Email Security Check (MX · SPF · DMARC)</h2>
+    <p class="subtitle mb-2" style="font-size:12.5px">Enter any domain or email address to verify real DNS anti-spoofing policies via DNS-over-HTTPS.</p>
+    <form method="POST" data-loading>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="mode" value="domain">
+      <div class="input-group">
+        <input class="input" type="text" name="domain" placeholder="e.g., google.com or user@example.org" value="{{ domain_input|default('') }}" required>
+        <button type="submit" class="btn btn-primary" data-loading-text="Querying DNS...">
+          <i class="fa-solid fa-server"></i> Check Domain
+        </button>
+      </div>
+    </form>
+  </div>
+
+  {% if domain_error %}
+    <div class="alert alert-error mt-3"><i class="fa-solid fa-circle-exclamation"></i> <span>{{ domain_error }}</span></div>
+  {% endif %}
+
+  {% if domain_result %}
+    <div class="grid-3 mt-3">
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Email Security Grade</span><span class="kpi-icon cyan"><i class="fa-solid fa-award"></i></span></div>
+        <div class="kpi-value">Grade {{ domain_result.grade }}</div>
+        <div class="kpi-foot">{{ domain_result.score }}/100 · {{ domain_result.domain }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">DMARC Enforcement</span><span class="kpi-icon {% if domain_result.dmarc_policy == 'Reject' %}green{% elif domain_result.dmarc_policy == 'Quarantine' %}amber{% else %}red{% endif %}"><i class="fa-solid fa-envelope-circle-check"></i></span></div>
+        <div class="kpi-value" style="font-size:22px">{{ domain_result.dmarc_policy }}</div>
+        <div class="kpi-foot">Anti-spoofing policy</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">MX Mail Servers</span><span class="kpi-icon indigo"><i class="fa-solid fa-server"></i></span></div>
+        <div class="kpi-value">{{ domain_result.mx_records|length }}</div>
+        <div class="kpi-foot">Active DNS records found</div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <h2 class="card-title">Policy Findings</h2>
+      <div class="list-stack mt-2">
+        {% for f in domain_result.findings %}
+          <div class="finding-item">
+            <div>
+              <strong>{{ f.label }}</strong>
+              <div class="subtitle" style="font-size:12.5px">{{ f.detail }}</div>
+            </div>
+            <span class="pill pill-{{ 'safe' if f.status == 'pass' else ('medium' if f.status == 'warn' else 'high') }}">{{ f.status|upper }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if domain_result.spf_record %}
+        <div class="card-subtle mt-2">
+          <div class="kpi-label">SPF Record</div>
+          <code style="display:block;margin-top:6px;word-break:break-all">{{ domain_result.spf_record }}</code>
+        </div>
+      {% endif %}
+      {% if domain_result.dmarc_record %}
+        <div class="card-subtle mt-2">
+          <div class="kpi-label">DMARC Record</div>
+          <code style="display:block;margin-top:6px;word-break:break-all">{{ domain_result.dmarc_record }}</code>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<!-- Tab 2: Passive Username Exposure -->
+<div data-tab-panel="fp" data-tab-name="username" style="{% if active_tab != 'username' %}display:none{% endif %}">
+  <div class="card">
+    <h2 class="card-title">Passive Username Exposure Scanner</h2>
+    <p class="subtitle mb-2" style="font-size:12.5px">Checks public profile existence across 8 major developer &amp; community platforms in parallel.</p>
+    <form method="POST" data-loading>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="mode" value="username">
+      <div class="input-group">
+        <input class="input" type="text" name="username" placeholder="Enter handle (e.g., octocat)" value="{{ username_input|default('') }}" required>
+        <button type="submit" class="btn btn-primary" data-loading-text="Scanning 8 sites...">
+          <i class="fa-solid fa-user-secret"></i> Scan Handle
+        </button>
+      </div>
+    </form>
+  </div>
+
+  {% if username_error %}
+    <div class="alert alert-error mt-3"><i class="fa-solid fa-circle-exclamation"></i> <span>{{ username_error }}</span></div>
+  {% endif %}
+
+  {% if username_result %}
+    <div class="grid-3 mt-3">
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Handle Scanned</span><span class="kpi-icon cyan"><i class="fa-solid fa-at"></i></span></div>
+        <div class="kpi-value" style="font-size:20px">@{{ username_result.username }}</div>
+        <div class="kpi-foot">{{ username_result.exposure_level }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Public Profiles Found</span><span class="kpi-icon {% if username_result.exposed_count >= 5 %}red{% elif username_result.exposed_count >= 3 %}amber{% else %}green{% endif %}"><i class="fa-solid fa-globe"></i></span></div>
+        <div class="kpi-value">{{ username_result.exposed_count }}/{{ username_result.total_checked }}</div>
+        <div class="kpi-foot">Platforms with active handle</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Exposure Risk</span><span class="kpi-icon amber"><i class="fa-solid fa-fingerprint"></i></span></div>
+        <div class="kpi-value" style="font-size:20px">{{ username_result.severity }}</div>
+        <div class="kpi-foot">Cross-site correlation risk</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-3">
+      {% for r in username_result.results %}
+        <div class="finding-item" style="align-items:center">
+          <div>
+            <strong>{{ r.platform }}</strong>
+            {% if r.found %}
+              <div><a href="{{ r.url }}" target="_blank" rel="noopener" style="font-size:12px">{{ r.url }} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px"></i></a></div>
+            {% else %}
+              <div class="subtitle" style="font-size:12px">No public account matched</div>
+            {% endif %}
+          </div>
+          <span class="pill pill-{{ 'high' if r.found else ('neutral' if r.status == 'Unreachable' else 'safe') }}">{{ r.status }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

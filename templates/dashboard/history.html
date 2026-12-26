@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Scan History{% endblock %}
+{% block page_title %}Unified Scan History{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="eyebrow">Audit Log</div>
+    <h1 class="hero-title">Activity &amp; Scan History</h1>
+    <p class="subtitle">All saved assessments and multi-engine security scans for your account.</p>
+  </div>
+  <div class="tabs" data-tab-group="hist">
+    <button class="tab-btn active" type="button" data-tab-target="scans">All Scans ({{ scans|length }})</button>
+    <button class="tab-btn" type="button" data-tab-target="assessments">Assessments ({{ history|length }})</button>
+  </div>
+</div>
+
+<div class="card" data-tab-panel="hist" data-tab-name="scans">
+  {% if scans %}
+    <div class="table-wrap">
+      <table class="soc-table">
+        <thead>
+          <tr><th>Type</th><th>Target</th><th>Summary</th><th>Score</th><th>Severity</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for s in scans %}
+            <tr>
+              <td><span class="pill pill-cyan">{{ s.scan_type|upper }}</span></td>
+              <td style="color:var(--text);font-weight:500;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ s.target }}</td>
+              <td>{{ s.summary }}</td>
+              <td style="font-variant-numeric:tabular-nums">{{ s.score if s.score is not none else '-' }}</td>
+              <td><span class="pill pill-{{ s.severity|lower }}">{{ s.severity }}</span></td>
+              <td style="white-space:nowrap;color:var(--text-dim)">{{ s.created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      No v2 scan logs yet. Run a URL, Password, Breach, Footprint, or Phishing scan to populate this log.
+    </div>
+  {% endif %}
+</div>
+
+<div class="card" data-tab-panel="hist" data-tab-name="assessments" style="display:none">
+  {% if history %}
+    <div class="table-wrap">
+      <table class="soc-table">
+        <thead>
+          <tr><th>Date</th><th>Risk Score</th><th>Risk Level</th><th>Password Reuse</th><th>2FA</th><th>Unknown Links</th></tr>
+        </thead>
+        <tbody>
+          {% for item in history %}
+            <tr>
+              <td style="color:var(--text-dim)">{{ item.assessment_date }}</td>
+              <td><strong style="color:var(--text)">{{ item.risk_score }}/100</strong></td>
+              <td><span class="pill pill-{{ item.risk_level|lower }}">{{ item.risk_level }}</span></td>
+              <td>{{ item.password_reuse }}</td>
+              <td>{{ item.two_factor_auth }}</td>
+              <td>{{ item.unknown_links }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-clipboard-list"></i>
+      No assessments recorded yet.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

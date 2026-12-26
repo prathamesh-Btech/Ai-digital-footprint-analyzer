@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In · Footprint AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-showcase">
+      <div>
+        <div class="sidebar-brand" style="border:none;padding:0">
+          <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div>
+            <div class="brand-title" style="font-size:17px">Footprint AI</div>
+            <div class="brand-sub">SECURITY CONSOLE v2</div>
+          </div>
+        </div>
+
+        <h1 style="font-size:38px;line-height:1.14;margin:48px 0 14px;letter-spacing:-0.03em">
+          Understand &amp; harden your <span style="color:var(--accent)">digital footprint</span>.
+        </h1>
+        <p class="subtitle" style="font-size:15.5px;max-width:480px">
+          Multi-engine ML URL scanning, live SSL/TLS &amp; header audits, k-anonymity password breach detection, DNS SPF/DMARC checks, and explainable phishing NLP — unified in one console.
+        </p>
+
+        <div class="list-stack mt-4" style="max-width:480px">
+          <div class="auth-feature">
+            <i class="fa-solid fa-globe"></i>
+            <div>
+              <strong>Multi-Layer URL Threat Engine</strong>
+              <div class="subtitle">RandomForest ML + typosquatting + live TLS &amp; HTTP security headers.</div>
+            </div>
+          </div>
+          <div class="auth-feature">
+            <i class="fa-solid fa-key"></i>
+            <div>
+              <strong>Privacy-First Password Auditor</strong>
+              <div class="subtitle">Entropy, crack-time estimation, and HIBP k-anonymity breach checks.</div>
+            </div>
+          </div>
+          <div class="auth-feature">
+            <i class="fa-solid fa-fingerprint"></i>
+            <div>
+              <strong>Unified Posture &amp; Executive Reports</strong>
+              <div class="subtitle">One live 0–100 security score with prioritized remediation PDF exports.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-dim)">
+        AI Digital Footprint Analyzer v2 · Local-first, zero required API keys
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="eyebrow">Welcome back</div>
+        <h2 style="font-size:22px;margin:4px 0 6px">Sign in to Console</h2>
+        <p class="subtitle mb-3">Access your live security posture and scan history.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else ('error' if category == 'error' else 'info') }} mb-2">
+              <i class="fa-solid fa-circle-info"></i> <span>{{ msg }}</span>
+            </div>
+          {% endfor %}
+        {% endwith %}
+
+        {% if error %}
+          <div class="alert alert-error mb-2">
+            <i class="fa-solid fa-circle-exclamation"></i> <span>{{ error }}</span>
+          </div>
+        {% endif %}
+
+        <form method="POST" data-loading>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field">
+            <label class="field-label" for="email">Email Address</label>
+            <input class="input" id="email" type="email" name="email" placeholder="you@example.com" required autofocus>
+          </div>
+          <div class="field">
+            <label class="field-label" for="password">Password</label>
+            <input class="input" id="password" type="password" name="password" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block mt-2" data-loading-text="Signing in...">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+        </form>
+
+        <div style="text-align:center;margin-top:20px;font-size:13.5px;color:var(--text-muted)">
+          New here? <a href="{{ url_for('auth.register') }}"><strong>Create an account</strong></a>
+        </div>
+        <div style="text-align:center;margin-top:10px;font-size:12.5px">
+          <a href="{{ url_for('scanners.password_check') }}" style="color:var(--text-dim)">Password Auditor</a> ·
+          <a href="{{ url_for('scanners.breach_check') }}" style="color:var(--text-dim)">Breach Monitor</a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</body>
+</html>

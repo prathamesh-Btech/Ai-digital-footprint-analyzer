@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Executive Report{% endblock %}
+{% block page_title %}Executive Audit Report{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="eyebrow">Export Center</div>
+    <h1 class="hero-title">Executive Security Audit PDF</h1>
+    <p class="subtitle">Branded multi-section report containing your posture score, category bars, remediation roadmap, and recent URL scans.</p>
+  </div>
+  <a href="{{ download_url }}" class="btn btn-primary btn-lg"><i class="fa-solid fa-file-pdf"></i> Download PDF Report</a>
+</div>
+
+<div class="grid-4">
+  <div class="kpi-card">
+    <div class="kpi-top"><span class="kpi-label">Posture Score</span><span class="kpi-icon cyan"><i class="fa-solid fa-gauge-high"></i></span></div>
+    <div class="kpi-value">{{ posture.posture_score }}/100</div>
+    <div class="kpi-foot">Grade {{ posture.grade }} · {{ posture.status_label }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-top"><span class="kpi-label">Assessments</span><span class="kpi-icon indigo"><i class="fa-solid fa-clipboard-check"></i></span></div>
+    <div class="kpi-value">{{ posture.stats.total_assessments }}</div>
+    <div class="kpi-foot">Included in report</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-top"><span class="kpi-label">Flagged URLs</span><span class="kpi-icon {% if posture.stats.flagged_urls %}red{% else %}green{% endif %}"><i class="fa-solid fa-link"></i></span></div>
+    <div class="kpi-value">{{ posture.stats.flagged_urls }}</div>
+    <div class="kpi-foot">Listed in scan table</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-top"><span class="kpi-label">Action Items</span><span class="kpi-icon amber"><i class="fa-solid fa-list-check"></i></span></div>
+    <div class="kpi-value">{{ posture.actions|length }}</div>
+    <div class="kpi-foot">Prioritized fixes</div>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <h2 class="card-title">Report Contents Preview</h2>
+  <div class="grid-2 mt-2">
+    <div class="list-stack">
+      {% for i in range(posture.categories.labels|length) %}
+        {% set lbl = posture.categories.labels[i] %}
+        {% set val = posture.categories.scores[i] %}
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
+            <span>{{ lbl }}</span><strong>{{ val }}/100</strong>
+          </div>
+          <div class="progress"><div class="progress-fill {{ 'fill-safe' if val >= 75 else ('fill-cyan' if val >= 60 else ('fill-warn' if val >= 45 else 'fill-danger')) }}" style="width:{{ val }}%"></div></div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="card-subtle">
+      <strong style="font-size:13px">Included Sections</strong>
+      <ul style="margin:8px 0 0 18px;padding:0;color:var(--text-secondary);font-size:13px;line-height:1.9">
+        <li>Branded SOC cover header &amp; timestamp</li>
+        <li>Unified Security Posture Score &amp; Grade bar</li>
+        <li>4-metric KPI summary card</li>
+        <li>5-domain visual category breakdown chart</li>
+        <li>Prioritized remediation plan with point estimates</li>
+        <li>Recent URL threat scans table</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

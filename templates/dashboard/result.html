@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Assessment Result{% endblock %}
+{% block page_title %}Assessment Result{% endblock %}
+
+{% block content %}
+{% set safe_score = [0, [100, 100 - score]|min]|max %}
+{% set color = '#ef4444' if level == 'High' else ('#f59e0b' if level == 'Medium' else '#10b981') %}
+{% set circ = 440 %}
+{% set offset = (circ - (circ * score / 100))|round(1) %}
+
+<div class="section-header">
+  <div>
+    <div class="eyebrow">AI Evaluation Complete</div>
+    <h1 class="hero-title">Risk Assessment Breakdown</h1>
+    <p class="subtitle">Predicted by RandomForest Regressor &amp; Classifier and saved to your posture history.</p>
+  </div>
+  <div class="btn-row">
+    <a href="{{ url_for('dashboard.assessment') }}" class="btn btn-secondary"><i class="fa-solid fa-rotate-right"></i> Retake</a>
+    <a href="{{ url_for('reports.download_report') }}" class="btn btn-primary"><i class="fa-solid fa-file-pdf"></i> Export PDF</a>
+  </div>
+</div>
+
+<div class="grid-hero">
+  <div class="card gauge-wrap">
+    <div class="eyebrow" style="margin-bottom:8px">Risk Score (Lower is Better)</div>
+    <div class="gauge-center">
+      <svg class="gauge-svg" viewBox="0 0 160 160">
+        <circle class="gauge-bg" cx="80" cy="80" r="70"></circle>
+        <circle class="gauge-fg" cx="80" cy="80" r="70"
+                stroke="{{ color }}"
+                stroke-dasharray="{{ circ }}"
+                stroke-dashoffset="{{ offset }}"></circle>
+      </svg>
+      <div class="gauge-label">
+        <div class="gauge-score" style="color:{{ color }}">{{ score }}</div>
+        <div class="gauge-grade">{{ level }} Risk</div>
+      </div>
+    </div>
+    <span class="pill pill-{{ level|lower }} mt-2">{{ level }} Risk Profile</span>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Submitted Factors</h2>
+    {% if assessment %}
+      <div class="grid-2 mt-2">
+        <div class="card-subtle">
+          <div class="kpi-label">Password Reuse</div>
+          <div style="margin-top:6px"><span class="pill pill-{{ 'high' if assessment.password_reuse == 'Yes' else 'safe' }}">{{ assessment.password_reuse }}</span></div>
+        </div>
+        <div class="card-subtle">
+          <div class="kpi-label">Two-Factor Auth (2FA)</div>
+          <div style="margin-top:6px"><span class="pill pill-{{ 'safe' if assessment.two_factor_auth == 'Yes' else 'high' }}">{{ assessment.two_factor_auth }}</span></div>
+        </div>
+        <div class="card-subtle">
+          <div class="kpi-label">Public Social Media</div>
+          <div style="margin-top:6px"><span class="pill pill-{{ 'medium' if assessment.public_social_media == 'Yes' else 'safe' }}">{{ assessment.public_social_media }}</span></div>
+        </div>
+        <div class="card-subtle">
+          <div class="kpi-label">Unknown Links</div>
+          <div style="margin-top:6px"><span class="pill pill-{{ 'high' if assessment.unknown_links == 'Yes' else 'safe' }}">{{ assessment.unknown_links }}</span></div>
+        </div>
+        <div class="card-subtle">
+          <div class="kpi-label">Public Phone Number</div>
+          <div style="margin-top:6px"><span class="pill pill-{{ 'medium' if assessment.public_phone == 'Yes' else 'safe' }}">{{ assessment.public_phone }}</span></div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mt-3">
+  <h2 class="card-title">Personalized Recommendations</h2>
+  <p class="subtitle mb-2">Concrete actions to lower your risk score immediately.</p>
+  {% if recommendations %}
+    <div class="list-stack">
+      {% for rec in recommendations %}
+        <div class="finding-item">
+          <div style="display:flex;align-items:center;gap:10px">
+            <i class="fa-solid fa-shield-halved" style="color:var(--accent)"></i>
+            <span>{{ rec }}</span>
+          </div>
+          <span class="pill pill-info">Action</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-success">
+      <i class="fa-solid fa-circle-check"></i>
+      <span>Excellent hygiene! No risk factors were flagged in this assessment.</span>
+    </div>
+  {% endif %}
+  <div class="btn-row mt-3">
+    <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary">View Unified Dashboard</a>
+    <a href="{{ url_for('scanners.password_check') }}" class="btn btn-secondary">Audit Password</a>
+  </div>
+</div>
+{% endblock %}

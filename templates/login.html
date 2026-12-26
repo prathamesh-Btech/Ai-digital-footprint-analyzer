@@ -1,0 +1,140 @@
+<!-- templates/login.html -->
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Cyber Risk Analyzer</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static',
+filename='css/login.css') }}">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Left Section -->
+
+    <div class="left-panel">
+
+        <img
+        src="{{ url_for('static',
+        filename='images/shield.png') }}"
+        class="shield">
+
+        <div class="feature">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <div>
+
+                <h3>Protect</h3>
+                <p>Your Data</p>
+
+            </div>
+
+        </div>
+
+        <div class="feature">
+
+            <i class="fa-solid fa-fingerprint"></i>
+
+            <div>
+
+                <h3>Secure</h3>
+                <p>Your Identity</p>
+
+            </div>
+
+        </div>
+
+        <div class="feature">
+
+            <i class="fa-solid fa-globe"></i>
+
+            <div>
+
+                <h3>Safe</h3>
+                <p>Your World</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Right Section -->
+
+    <div class="login-card">
+
+        <h1>Cyber Risk Analyzer</h1>
+
+        <p class="tagline">
+            Analyze. Protect. Secure.
+        </p>
+
+        <hr>
+
+        <h2>Welcome Back</h2>
+
+        <p>
+            Login to continue your security analysis
+        </p>
+
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+
+            <div class="input-box">
+
+                <i class="fa-solid fa-user"></i>
+
+                <input
+                type="email"
+                name="email"
+                placeholder="Email Address"
+                required>
+
+            </div>
+
+            <div class="input-box">
+
+                <i class="fa-solid fa-lock"></i>
+
+                <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required>
+
+            </div>
+
+            <button type="submit">
+
+                Login
+
+            </button>
+
+        </form>
+
+        <a href="/register">
+
+            Create New Account
+
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

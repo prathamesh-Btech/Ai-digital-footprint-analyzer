@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Security Console{% endblock %} · Cyber Footprint AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/soc.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <a href="{{ url_for('dashboard.dashboard') }}" class="sidebar-brand">
+        <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <div class="brand-title">Footprint AI</div>
+          <div class="brand-sub">SECURITY CONSOLE v2</div>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">Overview</div>
+        <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+        <a href="{{ url_for('dashboard.assessment') }}" class="nav-link {% if request.endpoint in ('dashboard.assessment', 'dashboard.result') %}active{% endif %}">
+          <i class="fa-solid fa-clipboard-check"></i> Risk Assessment
+        </a>
+        <a href="{{ url_for('dashboard.analysis') }}" class="nav-link {% if request.endpoint == 'dashboard.analysis' %}active{% endif %}">
+          <i class="fa-solid fa-chart-line"></i> Analytics
+        </a>
+
+        <div class="nav-section">Security Scanners</div>
+        <a href="{{ url_for('scanners.url_check') }}" class="nav-link {% if request.endpoint in ('scanners.url_check', 'scanners.url_history') %}active{% endif %}">
+          <i class="fa-solid fa-globe"></i> URL Scanner
+        </a>
+        <a href="{{ url_for('scanners.password_check') }}" class="nav-link {% if request.endpoint == 'scanners.password_check' %}active{% endif %}">
+          <i class="fa-solid fa-key"></i> Password Auditor
+        </a>
+        <a href="{{ url_for('scanners.breach_check') }}" class="nav-link {% if request.endpoint == 'scanners.breach_check' %}active{% endif %}">
+          <i class="fa-solid fa-database"></i> Breach Monitor
+        </a>
+        <a href="{{ url_for('scanners.footprint') }}" class="nav-link {% if request.endpoint == 'scanners.footprint' %}active{% endif %}">
+          <i class="fa-solid fa-fingerprint"></i> Footprint Hub
+        </a>
+        <a href="{{ url_for('scanners.phishing_analyzer') }}" class="nav-link {% if request.endpoint == 'scanners.phishing_analyzer' %}active{% endif %}">
+          <i class="fa-solid fa-envelope-open-text"></i> Phishing NLP
+        </a>
+
+        <div class="nav-section">Intelligence</div>
+        <a href="{{ url_for('assistant.chat') }}" class="nav-link {% if request.endpoint == 'assistant.chat' %}active{% endif %}">
+          <i class="fa-solid fa-robot"></i> AI Assistant
+        </a>
+        <a href="{{ url_for('reports.report') }}" class="nav-link {% if request.endpoint == 'reports.report' %}active{% endif %}">
+          <i class="fa-solid fa-file-pdf"></i> Executive Report
+        </a>
+        <a href="{{ url_for('dashboard.history') }}" class="nav-link {% if request.endpoint == 'dashboard.history' %}active{% endif %}">
+          <i class="fa-solid fa-clock-rotate-left"></i> Scan History
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar">{{ (session.get('name', 'A')[0])|upper }}</div>
+          <div class="user-meta">
+            <div class="user-name">{{ session.get('name', 'Guest Analyst') }}</div>
+            <div class="user-role">{% if session.get('user_id') %}Signed In{% else %}Public Utility{% endif %}</div>
+          </div>
+        </div>
+        {% if session.get('user_id') %}
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </a>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="logout-btn" title="Sign In">
+          <i class="fa-solid fa-right-to-bracket"></i>
+        </a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h2 class="page-title">{% block page_title %}Security Console{% endblock %}</h2>
+        </div>
+        <div class="topbar-actions">
+          {% block topbar_actions %}
+          <a href="{{ url_for('scanners.url_check') }}" class="btn btn-ghost btn-sm">
+            <i class="fa-solid fa-magnifying-glass"></i> Scan URL
+          </a>
+          {% if session.get('user_id') %}
+          <a href="{{ url_for('reports.download_report') }}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-download"></i> Export PDF
+          </a>
+          {% endif %}
+          {% endblock %}
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="toast toast-{{ category }}" data-auto-dismiss="1">
+          <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'error' %}fa-circle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+          <span>{{ msg }}</span>
+        </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <script src="{{ url_for('static', filename='js/soc.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

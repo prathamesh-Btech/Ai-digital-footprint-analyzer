@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Security Posture Overview{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="eyebrow">Live Security Console</div>
+    <h1 class="hero-title">Welcome back, {{ name }}</h1>
+    <p class="subtitle">Unified digital footprint posture aggregated across your assessments and scanners.</p>
+  </div>
+  <div class="btn-row">
+    <a href="{{ url_for('dashboard.assessment') }}" class="btn btn-secondary"><i class="fa-solid fa-clipboard-check"></i> New Assessment</a>
+    <a href="{{ url_for('scanners.footprint') }}" class="btn btn-primary"><i class="fa-solid fa-fingerprint"></i> Run Footprint Scan</a>
+  </div>
+</div>
+
+<!-- Hero Gauge + KPI Grid -->
+{% set score = posture.posture_score %}
+{% set circ = 440 %}
+{% set offset = (circ - (circ * score / 100))|round(1) %}
+{% set gauge_color = '#10b981' if score >= 75 else ('#f59e0b' if score >= 50 else '#ef4444') %}
+
+<div class="grid-hero">
+  <div class="card gauge-wrap">
+    <div class="eyebrow" style="margin-bottom:8px">Unified Posture Score</div>
+    <div class="gauge-center">
+      <svg class="gauge-svg" viewBox="0 0 160 160">
+        <circle class="gauge-bg" cx="80" cy="80" r="70"></circle>
+        <circle class="gauge-fg" cx="80" cy="80" r="70"
+                stroke="{{ gauge_color }}"
+                stroke-dasharray="{{ circ }}"
+                stroke-dashoffset="{{ offset }}"></circle>
+      </svg>
+      <div class="gauge-label">
+        <div class="gauge-score" style="color:{{ gauge_color }}">{{ score }}</div>
+        <div class="gauge-grade">Grade {{ posture.grade }} · {{ posture.status_label }}</div>
+      </div>
+    </div>
+    <p class="subtitle mt-2" style="font-size:12.5px">Higher is safer · Combines 5 security domains</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="grid-4" style="grid-template-columns:repeat(2,minmax(0,1fr));flex:1">
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Risk Assessments</span>
+          <span class="kpi-icon cyan"><i class="fa-solid fa-clipboard-check"></i></span>
+        </div>
+        <div class="kpi-value">{{ posture.stats.total_assessments }}</div>
+        <div class="kpi-foot">Avg risk: {{ posture.stats.average_risk }}/100</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Scans Run</span>
+          <span class="kpi-icon indigo"><i class="fa-solid fa-radar"></i></span>
+        </div>
+        <div class="kpi-value">{{ posture.stats.total_scans }}</div>
+        <div class="kpi-foot">URL, breach, NLP &amp; footprint</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Flagged URLs</span>
+          <span class="kpi-icon {% if posture.stats.flagged_urls > 0 %}red{% else %}green{% endif %}"><i class="fa-solid fa-link-slash"></i></span>
+        </div>
+        <div class="kpi-value">{{ posture.stats.flagged_urls }}</div>
+        <div class="kpi-foot">Detected suspicious or high risk</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Open Action Items</span>
+          <span class="kpi-icon amber"><i class="fa-solid fa-list-check"></i></span>
+        </div>
+        <div class="kpi-value">{{ posture.actions|length }}</div>
+        <div class="kpi-foot">Prioritized by score impact</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid-main-side mt-3">
+  <div class="card">
+    <div class="section-header" style="margin-bottom:12px">
+      <div>
+        <h2 class="card-title">Assessment Risk Trend</h2>
+        <p class="subtitle" style="font-size:12.5px">Historical risk score (lower is better)</p>
+      </div>
+      <a href="{{ url_for('dashboard.analysis') }}" class="btn btn-ghost btn-sm">Full Analytics</a>
+    </div>
+    {% if posture.trend.labels %}
+      <div class="chart-box"><canvas id="trendChart"></canvas></div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-chart-area"></i>
+        No assessments yet. Run your first assessment to plot your risk trend.
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Domain Posture Breakdown</h2>
+    <p class="subtitle" style="font-size:12.5px;margin-bottom:14px">Security strength per category (0–100)</p>
+    <div class="list-stack">
+      {% for i in range(posture.categories.labels|length) %}
+        {% set lbl = posture.categories.labels[i] %}
+        {% set val = posture.categories.scores[i] %}
+        {% set fc = 'fill-safe' if val >= 75 else ('fill-cyan' if val >= 60 else ('fill-warn' if val >= 45 else 'fill-danger')) %}
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
+            <span style="color:var(--text-secondary)">{{ lbl }}</span>
+            <strong style="font-variant-numeric:tabular-nums">{{ val }}/100</strong>
+          </div>
+          <div class="progress"><div class="progress-fill {{ fc }}" style="width:{{ val }}%"></div></div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Action Plan + Quick Tools -->
+<div class="grid-main-side mt-3">
+  <div class="card">
+    <div class="section-header" style="margin-bottom:12px">
+      <div>
+        <h2 class="card-title">Prioritized Action Plan</h2>
+        <p class="subtitle" style="font-size:12.5px">Highest-impact steps to raise your posture score</p>
+      </div>
+    </div>
+    {% if posture.actions %}
+      <div class="list-stack">
+        {% for action in posture.actions %}
+          <div class="action-item">
+            <div style="min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="pill pill-{{ 'high' if action.priority == 'High' else ('medium' if action.priority == 'Medium' else 'info') }}">{{ action.priority }}</span>
+                <strong style="font-size:13.5px">{{ action.title }}</strong>
+                <span class="pill pill-safe">+{{ action.points }} pts</span>
+              </div>
+              <div class="subtitle mt-1" style="font-size:12.5px">{{ action.detail }}</div>
+            </div>
+            <a href="{{ action.url }}" class="btn btn-secondary btn-sm">Fix <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-shield-check" style="color:var(--emerald)"></i>
+        All baseline checks look great!
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Recent Security Activity</h2>
+    <p class="subtitle" style="font-size:12.5px;margin-bottom:12px">Latest scans across all engines</p>
+    {% if posture.recent_scans %}
+      <div class="list-stack">
+        {% for scan in posture.recent_scans[:6] %}
+          <div class="finding-item">
+            <div style="min-width:0">
+              <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ scan.scan_type|upper }} · {{ scan.target }}</div>
+              <div class="subtitle" style="font-size:12px">{{ scan.summary }}</div>
+            </div>
+            <span class="pill pill-{{ scan.severity|lower }}">{{ scan.severity }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% elif posture.recent_url_checks %}
+      <div class="list-stack">
+        {% for chk in posture.recent_url_checks[:5] %}
+          <div class="finding-item">
+            <div style="min-width:0">
+              <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ chk.normalized_url }}</div>
+              <div class="subtitle" style="font-size:12px">{{ chk.checked_at }}</div>
+            </div>
+            {% if chk.error_message %}
+              <span class="pill pill-medium">Error</span>
+            {% elif chk.is_threat %}
+              <span class="pill pill-high">Flagged</span>
+            {% else %}
+              <span class="pill pill-safe">Safe</span>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fa-solid fa-satellite-dish"></i>
+        No recent scan activity. Try the URL Scanner or Password Auditor.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Quick Launch Strip -->
+<div class="grid-3 mt-3">
+  <a href="{{ url_for('scanners.url_check') }}" class="card" style="display:flex;align-items:center;gap:14px">
+    <div class="kpi-icon cyan" style="width:42px;height:42px;font-size:18px"><i class="fa-solid fa-globe"></i></div>
+    <div>
+      <strong style="color:var(--text)">URL Threat Scanner</strong>
+      <div class="subtitle" style="font-size:12.5px">ML + SSL/TLS + HTTP headers</div>
+    </div>
+  </a>
+  <a href="{{ url_for('scanners.password_check') }}" class="card" style="display:flex;align-items:center;gap:14px">
+    <div class="kpi-icon green" style="width:42px;height:42px;font-size:18px"><i class="fa-solid fa-key"></i></div>
+    <div>
+      <strong style="color:var(--text)">Password Auditor</strong>
+      <div class="subtitle" style="font-size:12.5px">Entropy + HIBP k-anonymity</div>
+    </div>
+  </a>
+  <a href="{{ url_for('scanners.phishing_analyzer') }}" class="card" style="display:flex;align-items:center;gap:14px">
+    <div class="kpi-icon indigo" style="width:42px;height:42px;font-size:18px"><i class="fa-solid fa-envelope-open-text"></i></div>
+    <div>
+      <strong style="color:var(--text)">Explainable Phishing NLP</strong>
+      <div class="subtitle" style="font-size:12.5px">Tactic highlights + link scan</div>
+    </div>
+  </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const labels = {{ posture.trend.labels|tojson }};
+  const scores = {{ posture.trend.scores|tojson }};
+  const ctx = document.getElementById('trendChart');
+  if (ctx && labels.length && typeof Chart !== 'undefined') {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Risk Score',
+          data: scores,
+          borderColor: '#06b6d4',
+          backgroundColor: 'rgba(6, 182, 212, 0.14)',
+          fill: true,
+          tension: 0.32,
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: '#0e1628',
+          pointBorderColor: '#22d3ee',
+          pointBorderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.08)' } },
+          y: { min: 0, max: 100, ticks: { color: '#94a3b8', stepSize: 20 }, grid: { color: 'rgba(148,163,184,0.08)' } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Report</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="site-title">Report</div>
+      <div class="nav-links"><a href="/dashboard">Back</a><a href="/download-report">Download PDF</a></div>
+    </header>
+
+    <div class="hero-panel">
+      <div class="eyebrow">Export center</div>
+      <h1>Downloadable Report</h1>
+      <p class="subtle">Generate a PDF containing your latest score, risk level, and recommendations.</p>
+      <div class="button-row">
+        <a class="button-dark" href="{{ download_url|default('/download-report') }}">Download Report</a>
+        <a class="button-secondary" href="/result/{{ assessment.risk_score if assessment and assessment.risk_score is defined else 0 }}/{{ assessment.risk_level if assessment and assessment.risk_level is defined else 'Unknown' }}">View Latest Result</a>
+      </div>
+    </div>
+
+    {% if assessment %}
+    <div class="metric-grid">
+      <div class="metric"><div class="label">Risk Score</div><div class="value">{{ assessment.risk_score }}/100</div></div>
+      <div class="metric"><div class="label">Risk Level</div><div class="value">{{ assessment.risk_level }}</div></div>
+      <div class="metric"><div class="label">Recommendations</div><div class="value">{{ recommendations|length }}</div></div>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

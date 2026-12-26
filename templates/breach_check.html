@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Breach Check</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="site-title">Breach Check</div>
+      <div class="nav-links"><a href="/dashboard">Back</a><a href="/password-check">Password Check</a></div>
+    </header>
+
+    <div class="hero-panel">
+      <div class="eyebrow">Exposure lookup</div>
+      <h1>Check if your email was breached</h1>
+      <p class="subtle">Search the built-in breach list and use it as a quick privacy indicator.</p>
+      <form method="POST">
+        <input type="email" name="email" placeholder="Enter email" value="{{ email|default('') }}" required>
+        <button type="submit">Check</button>
+      </form>
+    </div>
+
+    {% if error %}
+      <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    {% if checked %}
+      <div class="metric-grid" style="margin-top:18px">
+        {% if result %}
+          <div class="metric"><div class="label">Breached</div><div class="value">Yes</div></div>
+          <div class="metric"><div class="label">Source</div><div class="value">{{ result.breach_source }}</div></div>
+          <div class="metric"><div class="label">Date</div><div class="value">{{ result.breach_date }}</div></div>
+          <div class="metric"><div class="label">Severity</div><div class="value">{{ result.severity }}</div></div>
+        {% else %}
+          <div class="metric"><div class="label">Breached</div><div class="value">No</div></div>
+          <div class="metric"><div class="label">Status</div><div class="value">No record found</div></div>
+        {% endif %}
+      </div>
+      {% if result and result.notes %}
+        <div class="empty-state" style="margin-top:16px">{{ result.notes }}</div>
+      {% endif %}
+    {% endif %}
+
+  </div>
+</body>
+</html>

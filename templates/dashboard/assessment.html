@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Risk Assessment{% endblock %}
+{% block page_title %}AI Risk Assessment{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <div class="eyebrow">Machine Learning Evaluation</div>
+    <h1 class="hero-title">Personal Cyber Risk Assessment</h1>
+    <p class="subtitle">Evaluated by our trained RandomForest Regressor &amp; Classifier (92% accuracy) to update your unified posture score.</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:760px">
+  <form method="POST" data-loading>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label class="field-label">1. Do you reuse passwords across multiple accounts?</label>
+      <div class="choice-grid">
+        <label class="choice-card"><input type="radio" name="password_reuse" value="No" checked> <span><strong>No</strong> — Unique passwords</span></label>
+        <label class="choice-card"><input type="radio" name="password_reuse" value="Yes"> <span><strong>Yes</strong> — I reuse some</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">2. Do you use Two-Factor Authentication (2FA / MFA) on key accounts?</label>
+      <div class="choice-grid">
+        <label class="choice-card"><input type="radio" name="two_factor_auth" value="Yes" checked> <span><strong>Yes</strong> — Enabled</span></label>
+        <label class="choice-card"><input type="radio" name="two_factor_auth" value="No"> <span><strong>No</strong> — Not enabled</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">3. Are your social media profiles publicly visible?</label>
+      <div class="choice-grid">
+        <label class="choice-card"><input type="radio" name="public_social_media" value="No" checked> <span><strong>No</strong> — Private accounts</span></label>
+        <label class="choice-card"><input type="radio" name="public_social_media" value="Yes"> <span><strong>Yes</strong> — Publicly visible</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">4. Have you clicked unfamiliar links in emails, SMS, or DMs?</label>
+      <div class="choice-grid">
+        <label class="choice-card"><input type="radio" name="unknown_links" value="No" checked> <span><strong>No</strong> — Always verify first</span></label>
+        <label class="choice-card"><input type="radio" name="unknown_links" value="Yes"> <span><strong>Yes</strong> — Sometimes</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">5. Is your personal phone number listed on public profiles or directories?</label>
+      <div class="choice-grid">
+        <label class="choice-card"><input type="radio" name="public_phone" value="No" checked> <span><strong>No</strong> — Kept private</span></label>
+        <label class="choice-card"><input type="radio" name="public_phone" value="Yes"> <span><strong>Yes</strong> — Publicly visible</span></label>
+      </div>
+    </div>
+
+    <div class="btn-row mt-3">
+      <button type="submit" class="btn btn-primary btn-lg" data-loading-text="Running AI Model...">
+        <i class="fa-solid fa-bolt"></i> Generate AI Risk Score
+      </button>
+      <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

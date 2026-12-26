@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Phishing Analyzer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <h2><i class="fa fa-envelope-open-text"></i> AI Phishing Analyzer</h2>
+    <p>Paste a suspicious email or text message below, and our Natural Language Processing (NLP) model will evaluate its safety.</p>
+    
+    <form method="POST">
+        <textarea name="email_text" rows="8" placeholder="Dear user, your account will be suspended. Click here to verify..." required>{{ email_text }}</textarea>
+        <br><br>
+        <button type="submit" style="background-color: #4e4376; color: white; font-weight: bold;">
+            <i class="fa fa-search"></i> Analyze with AI
+        </button>
+    </form>
+
+    {% if result %}
+      {% if result.error %}
+      <div class="error-msg">{{ result.error }}</div>
+      {% else %}
+      <div style="margin-top: 30px; padding: 20px; border-radius: 10px; background: {% if result.is_phishing %}#ffcccc{% else %}#ccffcc{% endif %}; color: #333;">
+          <h3>Analysis Result</h3>
+          <p><strong>Classification:</strong> {{ result.label }}</p>
+          <p><strong>AI Confidence:</strong> {{ result.confidence }}%</p>
+          {% if result.is_phishing %}
+          <p style="color: red; font-weight: bold;"><i class="fa fa-exclamation-triangle"></i> Warning! This text contains characteristics of a phishing scam. Do not click any links or provide personal info.</p>
+          {% else %}
+          <p style="color: green; font-weight: bold;"><i class="fa fa-check-circle"></i> This text appears safe. However, always exercise caution.</p>
+          {% endif %}
+      </div>
+      {% endif %}
+    {% endif %}
+    
+    <div class="button-row" style="margin-top: 20px;">
+        <a class="button-dark" href="/dashboard">Back to Dashboard</a>
+    </div>
+</div>
+</body>
+</html>
