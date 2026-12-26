@@ -40,7 +40,7 @@ static/js/soc.js        # Shared sidebar, toasts, tabs & loading states
 ## Run Locally
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ai-digital-footprint-analyzer.git
+git clone https://github.com/prathamesh-Btech/ai-digital-footprint-analyzer.git
 cd ai-digital-footprint-analyzer
 pip install -r requirements.txt
 python app.py
